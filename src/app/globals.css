@@ -1,26 +1,1038 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Lets a class opt into dark mode: dark:bg-... */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--ff-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--ff-display), "Arial Narrow", sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  /* Brand colours. The same in light and dark. */
+  --color-ink: #0b1230;
+  --color-navy: #111d5e;
+  --color-royal: #2447c9;
+  --color-sky: #5b8cff;
+  --color-sash: #e0202f;
+  --color-tassel: #ffbe2e;
+  --color-whatsapp: #12a150;
+
+  /* Colours that change with the theme. Light values here, dark values below. */
+  --color-page: #ffffff;
+  --color-surface: #ffffff;
+  --color-heading: #111d5e;
+  --color-body: #0b1230;
+  --color-link: #2447c9;
+  --color-muted: #55607f;
+  --color-line: #d9e0f5;
+  --color-chalk: #f2f5ff;
+  --color-blush: #fff1f2;
+  --color-cream: #fff8e6;
+  --color-field-border: #b4bedb;
+}
+
+:root {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #000000;
+  --color-surface: #0e0e10;
+  --color-heading: #ffffff;
+  --color-body: #ededed;
+  --color-link: #8fb0ff;
+  --color-muted: #a1a1aa;
+  --color-line: #262629;
+  --color-chalk: #070708;
+  --color-blush: #0b0707;
+  --color-cream: #080807;
+  --color-field-border: #3a3a40;
+}
+
+/* A short cross-fade while the theme changes. */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition:
+    background-color 0.45s ease,
+    color 0.45s ease,
+    border-color 0.45s ease !important;
+}
+
+html {
+  scroll-padding-top: 5.5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-page);
+  color: var(--color-body);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-tassel);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-tassel);
+  outline-offset: 2px;
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+  .display {
+    @apply font-display font-extrabold leading-[0.95] tracking-[-0.01em];
+  }
+  .h2 {
+    @apply font-display text-4xl font-extrabold leading-none text-heading sm:text-[3.4rem];
+  }
+  .h3 {
+    @apply font-display text-2xl font-bold leading-tight text-heading;
+  }
+  .lede {
+    @apply max-w-[62ch] text-lg text-muted;
+  }
+  .btn {
+    @apply relative inline-flex min-h-12 items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-full px-6 text-base font-semibold;
+    transition:
+      transform 0.35s var(--ease-out),
+      box-shadow 0.35s var(--ease-out),
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+  }
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+  /* A band of light that sweeps across a button on hover. */
+  .btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.38) 50%,
+      transparent 65%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.7s var(--ease-out);
+    pointer-events: none;
+  }
+  .btn:hover::after {
+    transform: translateX(120%);
+  }
+  .btn-primary {
+    @apply text-white;
+    background: linear-gradient(
+      135deg,
+      #ff4a57,
+      var(--color-sash) 55%,
+      #b3101d
+    );
+    box-shadow: 0 10px 26px -10px rgb(224 32 47 / 0.75);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 16px 34px -10px rgb(224 32 47 / 0.85);
+  }
+  .btn-navy {
+    @apply text-white;
+    background: linear-gradient(135deg, var(--color-royal), var(--color-navy));
+    box-shadow: 0 10px 26px -12px rgb(36 71 201 / 0.8);
+  }
+  .btn-whatsapp {
+    @apply text-white;
+    background: linear-gradient(
+      135deg,
+      #25d366,
+      var(--color-whatsapp) 60%,
+      #0b7d3c
+    );
+    box-shadow: 0 10px 26px -10px rgb(18 161 80 / 0.7);
+  }
+  .btn-line {
+    @apply border-2 border-heading text-heading hover:bg-heading hover:text-page;
+  }
+  .btn-glass {
+    @apply border border-white/35 bg-white/10 text-white backdrop-blur hover:bg-white/20;
+  }
+  .btn-small {
+    @apply min-h-9 px-4 text-sm;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-semibold text-body;
+  }
+  .field {
+    @apply block min-h-12 w-full rounded-xl border border-field-border bg-surface px-3.5 py-2.5 text-base text-body placeholder:text-[#8b93ab];
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .field:focus {
+    border-color: var(--color-royal);
+    box-shadow: 0 0 0 4px rgb(91 140 255 / 0.22);
+    outline: none;
+  }
+  .field-error {
+    @apply mt-1 text-sm font-medium text-sash;
+  }
+  .prose-ea p + p {
+    @apply mt-4;
+  }
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-semibold text-white backdrop-blur;
+  }
+  .link-more {
+    @apply inline-flex items-center gap-2 font-semibold text-link;
+  }
+  .link-more svg {
+    transition: transform 0.3s var(--ease-out);
+  }
+  .link-more:hover svg {
+    transform: translateX(5px);
+  }
+}
+
+/* ---------- Colour and surface ---------- */
+
+.text-gradient {
+  background: linear-gradient(
+    100deg,
+    var(--color-tassel),
+    #ff8a5c 55%,
+    #ff5d7a
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-blue {
+  background: linear-gradient(
+    100deg,
+    var(--color-royal),
+    var(--color-sky) 60%,
+    #8f6bff
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-deep {
+  background:
+    radial-gradient(120% 90% at 85% 0%, #2a4fd6 0%, transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, #3a1a6e 0%, transparent 60%),
+    linear-gradient(160deg, #0b1447 0%, var(--color-navy) 45%, #0a1038 100%);
+}
+
+.bg-soft-blue {
+  background:
+    radial-gradient(
+      60% 70% at 100% 0%,
+      rgb(91 140 255 / 0.22),
+      transparent 70%
+    ),
+    radial-gradient(50% 60% at 0% 100%, rgb(255 190 46 / 0.2), transparent 70%),
+    var(--color-chalk);
+}
+
+.bg-soft-warm {
+  background:
+    radial-gradient(55% 70% at 0% 0%, rgb(255 190 46 / 0.3), transparent 70%),
+    radial-gradient(
+      55% 70% at 100% 100%,
+      rgb(224 32 47 / 0.14),
+      transparent 70%
+    ),
+    var(--color-cream);
+}
+
+.dots {
+  background-image: radial-gradient(
+    rgb(255 255 255 / 0.16) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 26px 26px;
+  mask-image: radial-gradient(80% 80% at 50% 40%, #000 30%, transparent 100%);
+}
+
+/* Soft drifting lights behind dark sections. */
+.aurora {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.6;
+  pointer-events: none;
+  animation: drift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.aurora-b {
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+}
+.aurora-c {
+  animation-duration: 26s;
+}
+
+@keyframes drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(6%, -9%, 0) scale(1.18);
+  }
+  100% {
+    transform: translate3d(-7%, 8%, 0) scale(0.92);
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/* Reveal on scroll. Hidden only when scripting is available (see the inline
+   script in the layout); the script in effects.tsx animates them back in. */
+.js [data-reveal],
+.js [data-stagger] > * {
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* A heading underline that draws itself once the heading is on screen. */
+.rule {
+  display: block;
+  height: 6px;
+  width: 7rem;
+  margin-top: 1.1rem;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--color-sash), var(--color-tassel));
+  transform-origin: left;
+}
+.js [data-reveal] .rule {
+  transform: scaleX(0);
+}
+
+/* Hero headline: each word rises out of its line. */
+.rise {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.06em;
+}
+.rise > span {
+  display: inline-block;
+  animation: rise 1s var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+}
+@keyframes rise {
+  from {
+    transform: translate3d(0, 110%, 0) rotate(4deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.fade-up {
+  animation: fade-up 1s var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+.float-slow {
+  animation: float 9s ease-in-out infinite reverse;
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+.spin-slow {
+  animation: spin 22s linear infinite;
+}
+
+.pulse-dot {
+  position: relative;
+}
+.pulse-dot::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.55;
+  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Endless horizontal strip. The track holds two copies of the content. */
+.marquee {
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+}
+.marquee-track {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 100%;
+  align-items: stretch;
+  animation: marquee var(--speed, 40s) linear infinite;
+}
+.marquee-reverse .marquee-track {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+.marquee-fade {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+}
+
+/* Things that drift against the scroll and lean towards the pointer. */
+[data-parallax] {
+  transform: translate3d(0, var(--shift, 0px), 0);
+  will-change: transform;
+}
+[data-tilt] {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg))
+    rotateY(var(--ry, 0deg));
+  transition: transform 0.5s var(--ease-out);
+  transform-style: preserve-3d;
+}
+
+/* Cards */
+.card {
+  position: relative;
+  border-radius: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  transition:
+    transform 0.5s var(--ease-out),
+    box-shadow 0.5s var(--ease-out),
+    border-color 0.3s;
+}
+.card:hover {
+  transform: translateY(-8px);
+  border-color: transparent;
+  box-shadow: 0 30px 60px -28px
+    color-mix(in srgb, var(--accent, var(--color-royal)) 70%, transparent);
+}
+
+.course-card .course-top {
+  background: linear-gradient(
+    135deg,
+    var(--accent),
+    color-mix(in srgb, var(--accent) 55%, #0b1230)
+  );
+}
+.course-card .course-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 85% 10%,
+    rgb(255 255 255 / 0.35),
+    transparent 45%
+  );
+}
+.course-card .course-mark {
+  transition: transform 0.7s var(--ease-out);
+}
+.course-card:hover .course-mark {
+  transform: scale(1.12) rotate(-6deg);
+}
+.course-card .course-go {
+  transition:
+    transform 0.4s var(--ease-out),
+    background-color 0.3s,
+    color 0.3s;
+}
+.course-card:hover .course-go {
+  transform: translateX(6px);
+  background: var(--accent);
+  color: #fff;
+}
+
+.zoom-img img {
+  transition: transform 0.9s var(--ease-out);
+}
+.zoom-img:hover img {
+  transform: scale(1.08);
+}
+
+/* The red graduation sash. */
+.sash {
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  bottom: 13%;
+  transform: rotate(-7deg);
+  background: linear-gradient(
+    90deg,
+    #b3101d,
+    var(--color-sash) 30%,
+    #ff4a57 50%,
+    var(--color-sash) 70%,
+    #b3101d
+  );
+  color: #fff;
+  box-shadow: 0 14px 28px -12px rgb(11 18 48 / 0.8);
+  border-top: 3px solid var(--color-tassel);
+  border-bottom: 3px solid var(--color-tassel);
+}
+.sash-band {
+  background: linear-gradient(
+    90deg,
+    #b3101d,
+    var(--color-sash) 30%,
+    #ff4a57 50%,
+    var(--color-sash) 70%,
+    #b3101d
+  );
+  border-top: 3px solid var(--color-tassel);
+  border-bottom: 3px solid var(--color-tassel);
+  transform: rotate(-1.6deg) scale(1.04);
+  box-shadow: 0 18px 40px -18px rgb(11 18 48 / 0.7);
+}
+
+/* Header and progress bar */
+.site-header {
+  transition:
+    box-shadow 0.4s,
+    background-color 0.4s;
+}
+.site-header .header-row {
+  transition: height 0.4s var(--ease-out);
+}
+[data-scrolled] .site-header {
+  box-shadow: 0 12px 34px -20px rgb(11 18 48 / 0.55);
+}
+[data-scrolled] .site-header .header-row {
+  height: 3.75rem;
+}
+.nav-link {
+  position: relative;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--color-sash), var(--color-tassel));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--ease-out);
+}
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+.progress-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 60;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--color-tassel),
+    var(--color-sash),
+    var(--color-sky)
+  );
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.announce {
+  background: linear-gradient(
+    90deg,
+    var(--color-sash),
+    #b3185e 40%,
+    var(--color-royal) 75%,
+    var(--color-navy)
+  );
+  background-size: 200% 100%;
+  animation: slide-bg 12s ease-in-out infinite alternate;
+}
+@keyframes slide-bg {
+  to {
+    background-position: 100% 0;
+  }
+}
+
+dialog::backdrop {
+  background: rgb(8 12 30 / 0.86);
+  backdrop-filter: blur(6px);
+}
+dialog[open] {
+  animation: fade-up 0.45s var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .js [data-reveal],
+  .js [data-stagger] > *,
+  .js [data-reveal] .rule {
+    opacity: 1;
+    transform: none;
+  }
+  [data-parallax],
+  [data-tilt] {
+    transform: none;
+  }
+}
+
+/* ---------- Dark theme touches ---------- */
+
+[data-theme="dark"] .text-gradient-blue {
+  background: linear-gradient(100deg, #7da2ff, #a9c2ff 55%, #c3a8ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+[data-theme="dark"] .card:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--accent, var(--color-sky)) 60%,
+    transparent
+  );
+  box-shadow: 0 30px 70px -30px
+    color-mix(in srgb, var(--accent, var(--color-sky)) 85%, transparent);
+}
+[data-theme="dark"] .bg-soft-blue {
+  background:
+    radial-gradient(
+      55% 60% at 100% 0%,
+      rgb(91 140 255 / 0.13),
+      transparent 70%
+    ),
+    radial-gradient(
+      45% 55% at 0% 100%,
+      rgb(255 190 46 / 0.06),
+      transparent 70%
+    ),
+    var(--color-chalk);
+}
+[data-theme="dark"] .bg-soft-warm {
+  background:
+    radial-gradient(50% 60% at 0% 0%, rgb(255 190 46 / 0.08), transparent 70%),
+    radial-gradient(
+      50% 60% at 100% 100%,
+      rgb(224 32 47 / 0.1),
+      transparent 70%
+    ),
+    var(--color-cream);
+}
+/* The big coloured sections go black too, keeping only a glow of colour. */
+[data-theme="dark"] .bg-deep {
+  background:
+    radial-gradient(
+      90% 70% at 85% 0%,
+      rgb(36 71 201 / 0.42) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      70% 60% at 0% 100%,
+      rgb(224 32 47 / 0.2) 0%,
+      transparent 60%
+    ),
+    #000;
+}
+[data-theme="dark"] .aurora {
+  opacity: 0.32;
+}
+[data-theme="dark"] footer {
+  background: #000;
+  border-top: 1px solid var(--color-line);
+}
+
+/* The sun and moon in the theme switch. */
+.theme-toggle .sun {
+  display: none;
+}
+[data-theme="dark"] .theme-toggle .sun {
+  display: block;
+}
+[data-theme="dark"] .theme-toggle .moon {
+  display: none;
+}
+.theme-toggle svg {
+  transition: transform 0.6s var(--ease-out);
+}
+.theme-toggle:hover svg {
+  transform: rotate(35deg) scale(1.1);
+}
+
+/* Questions and answers */
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq {
+  transition:
+    border-color 0.3s,
+    box-shadow 0.4s var(--ease-out);
+}
+.faq[open] {
+  border-color: var(--color-sky);
+  box-shadow: 0 24px 50px -30px rgb(36 71 201 / 0.55);
+}
+.faq-mark {
+  transition:
+    transform 0.4s var(--ease-out),
+    background-color 0.3s,
+    color 0.3s;
+}
+.faq[open] .faq-mark {
+  transform: rotate(45deg);
+  background: var(--color-sash);
+  color: #fff;
+}
+.faq[open] > p {
+  animation: fade-up 0.5s var(--ease-out) both;
+}
+
+/* ---------- Polish pass ---------- */
+
+html {
+  scrollbar-color: var(--color-royal) transparent;
+}
+
+.btn-big {
+  min-height: 3.5rem;
+  padding-inline: 1.9rem;
+  font-size: 1.0625rem;
+}
+
+/* A slowly turning ring of colour around the hero photograph. */
+.hero-ring {
+  background: conic-gradient(
+    from var(--turn, 0deg),
+    var(--color-tassel),
+    var(--color-sash),
+    var(--color-sky),
+    #8f6bff,
+    var(--color-tassel)
+  );
+  filter: blur(18px);
+  opacity: 0.75;
+  animation: turn 9s linear infinite;
+}
+@property --turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes turn {
+  to {
+    --turn: 360deg;
+  }
+}
+
+/* A light that follows the pointer across a card. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    340px circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in srgb, var(--accent, var(--color-sky)) 22%, transparent),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+  z-index: 1;
+}
+.card:hover::before {
+  opacity: 1;
+}
+
+/* The numbers panel: one raised sheet divided into cells. */
+.panel {
+  border-radius: 2rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  box-shadow: 0 40px 80px -50px rgb(36 71 201 / 0.55);
+  overflow: hidden;
+  position: relative;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(
+    90deg,
+    var(--color-sash),
+    var(--color-tassel),
+    var(--color-sky),
+    #8f6bff
+  );
+}
+.panel-cell {
+  border-color: var(--color-line);
+  border-style: solid;
+  border-width: 0 1px 1px 0;
+}
+.panel-cell:nth-child(2n) {
+  border-right-width: 0;
+}
+.panel-cell:nth-last-child(-n + 2) {
+  border-bottom-width: 0;
+}
+@media (min-width: 1024px) {
+  .panel-cell {
+    border-width: 0 1px 0 0;
+  }
+  .panel-cell:nth-child(2n) {
+    border-right-width: 1px;
+  }
+  .panel-cell:last-child {
+    border-right-width: 0;
+  }
+}
+
+/* Current page in the menu. */
+.nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+/* Phone menu slides open, links one after another. */
+.menu-panel {
+  animation: fade-up 0.35s var(--ease-out) both;
+  transform-origin: top;
+}
+.menu-in > li {
+  animation: fade-up 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--n, 0) * 45ms + 80ms);
+}
+
+/* The name, very large and very quiet, at the foot of the page. */
+.footer-mark {
+  font-size: clamp(3.5rem, 15.5vw, 14rem);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(255 255 255 / 0.16);
+  margin-bottom: -0.12em;
+}
+
+/* ---------- Animated characters ---------- */
+
+.owl-body {
+  animation: owl-bob 3.2s ease-in-out infinite;
+  transform-origin: 100px 210px;
+}
+.owl-shadow {
+  animation: owl-shadow 3.2s ease-in-out infinite;
+  transform-origin: 100px 222px;
+}
+.owl-eyes {
+  animation: owl-blink 4.6s infinite;
+  transform-origin: 100px 106px;
+}
+.owl-wing {
+  animation: owl-wave 1.3s ease-in-out infinite;
+  transform-origin: 150px 142px;
+}
+.owl-tassel {
+  animation: owl-swing 2.4s ease-in-out infinite;
+  transform-origin: 152px 54px;
+}
+.owl-book {
+  animation: owl-read 3.2s ease-in-out infinite;
+  transform-origin: 100px 172px;
+}
+@keyframes owl-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.5deg);
+  }
+}
+@keyframes owl-shadow {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.86);
+  }
+}
+@keyframes owl-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes owl-wave {
+  0%,
+  100% {
+    transform: rotate(8deg);
+  }
+  50% {
+    transform: rotate(-22deg);
+  }
+}
+@keyframes owl-swing {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes owl-read {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg) translateY(-2px);
+  }
+}
+
+.pencil-body {
+  animation: pencil-hop 3.6s ease-in-out infinite;
+}
+.pencil-line {
+  stroke-dasharray: 100;
+  animation: pencil-draw 3.6s ease-in-out infinite;
+}
+@keyframes pencil-hop {
+  0% {
+    transform: translate(-150px, 0);
+  }
+  12% {
+    transform: translate(-128px, -9px);
+  }
+  25% {
+    transform: translate(-106px, 0);
+  }
+  37% {
+    transform: translate(-84px, -9px);
+  }
+  50% {
+    transform: translate(-62px, 0);
+  }
+  62% {
+    transform: translate(-40px, -9px);
+  }
+  75%,
+  100% {
+    transform: translate(-18px, 0);
+  }
+}
+@keyframes pencil-draw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  75%,
+  92% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+.block-hop {
+  animation: block-hop 2.4s var(--ease-out) infinite;
+  animation-delay: calc(var(--n, 0) * 0.28s);
+}
+@keyframes block-hop {
+  0%,
+  55%,
+  100% {
+    transform: translateY(0);
+  }
+  22% {
+    transform: translateY(-22px);
+  }
+  38% {
+    transform: translateY(0);
+  }
+  46% {
+    transform: translateY(-6px);
+  }
+}
+
+.plane {
+  animation: plane-fly 14s linear infinite;
+}
+@keyframes plane-fly {
+  0% {
+    transform: translate(-12vw, 40px) rotate(8deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(34vw, -30px) rotate(-10deg);
+  }
+  60% {
+    transform: translate(62vw, 26px) rotate(12deg);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(108vw, -40px) rotate(-8deg);
+    opacity: 0;
+  }
 }

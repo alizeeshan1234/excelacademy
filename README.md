@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Excel Academy website
 
-## Getting Started
+Website for Excel Teachers Training Institute, Hyderabad. Built with Next.js.
 
-First, run the development server:
+## Run it on this computer
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. The admin area is at http://localhost:3000/admin and the
+password is the `ADMIN_PASSWORD` value in `.env.local`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## What the admin area does
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Enquiries**: every enquiry, admission form and workshop request, with call and WhatsApp buttons and a spreadsheet download.
+- **Videos**: upload short videos; they appear on the home page and the Videos page.
+- **Photos**: upload photos into albums for the Gallery page.
+- **Reviews**: add or remove student reviews, and see whether Google reviews are connected.
+- **Settings**: the announcement bar, phone, WhatsApp, email and social links.
 
-## Learn More
+## Settings file (`.env.local`)
 
-To learn more about Next.js, take a look at the following resources:
+See `.env.example`. Live Google reviews need `GOOGLE_PLACES_API_KEY` and `GOOGLE_PLACE_ID`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Where things are stored
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Uploads and enquiries are saved in the `data/` folder next to the code (`src/lib/store.ts`).
+That works on this computer and on any server with a permanent disk. Hosts without a
+permanent disk, such as Vercel, need `src/lib/store.ts` and the upload route pointed at
+hosted storage before going live.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Course text lives in `src/content/courses.ts`.
